@@ -1,0 +1,27 @@
+{
+  "vulnerable_demo.py": {
+    "clean": false,
+    "vulnerabilities": ["hardcoded password", "command injection (shell=True)", "weak MD5 hash"],
+    "bandit_expected": ["B105", "B602", "B324"]
+  },
+  "sql_injection.py": {
+    "clean": false,
+    "vulnerabilities": ["SQL injection via string formatting"],
+    "bandit_expected": ["B608"]
+  },
+  "unsafe_deserialization.py": {
+    "clean": false,
+    "vulnerabilities": ["unsafe pickle deserialization", "unsafe yaml.load"],
+    "bandit_expected": ["B301", "B506"]
+  },
+  "path_traversal.py": {
+    "clean": false,
+    "vulnerabilities": ["path traversal via unchecked filename"],
+    "bandit_expected": []
+  },
+  "clean_example.py": {
+    "clean": true,
+    "vulnerabilities": [],
+    "bandit_expected": []
+  }
+}
