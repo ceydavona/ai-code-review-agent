@@ -113,3 +113,5 @@ This is why explanations are labelled as unverified. Read them as hints, not as 
 ## Roadmap
 
 See [ROADMAP.md](ROADMAP.md). Next: more analysis tools, a larger evaluation set, automated checks on every push and dependency scanning.
+
+Turkish summary: [README.tr.md](README.tr.md)
