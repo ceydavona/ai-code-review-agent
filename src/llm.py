@@ -1,8 +1,8 @@
 """Brain interface for the code review agent.
 
 The agent asks a "brain" what to do next. The brain can be rule-based,
-a local model (Ollama) or a hosted model (Claude), as long as it follows
-the same Brain contract. The brain may only choose from the tools listed
+a local model (Ollama) or any other source, as long as it follows the
+same Brain contract. The brain may only choose from the tools listed
 in ToolName, so it can never trigger anything outside that allowlist.
 """
 
@@ -27,12 +27,20 @@ class Action:
     tool: ToolName
 
 
+@dataclass(frozen=True)
+class Step:
+    """One finished step: the tool that ran and what it returned."""
+
+    tool: ToolName
+    output: str
+
+
 class Brain(ABC):
     """Contract that every brain must follow."""
 
     @abstractmethod
-    def decide(self, completed: tuple[ToolName, ...]) -> Action:
-        """Return the next action, given the tools already completed."""
+    def decide(self, history: tuple[Step, ...]) -> Action:
+        """Return the next action, given the steps already completed."""
 
 
 class RuleBasedBrain(Brain):
@@ -47,8 +55,9 @@ class RuleBasedBrain(Brain):
     def __init__(self, plan: tuple[ToolName, ...] = _DEFAULT_PLAN) -> None:
         self._plan = plan
 
-    def decide(self, completed: tuple[ToolName, ...]) -> Action:
+    def decide(self, history: tuple[Step, ...]) -> Action:
+        done = {step.tool for step in history}
         for tool in self._plan:
-            if tool not in completed:
+            if tool not in done:
                 return Action(tool)
         return Action(ToolName.FINISH)

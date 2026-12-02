@@ -3,7 +3,7 @@
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
-from src.llm import Brain, ToolName
+from src.llm import Brain, Step, ToolName
 
 MAX_STEPS = 10
 
@@ -37,9 +37,10 @@ class Agent:
     def run(self, target: str) -> AgentResult:
         completed: list[ToolName] = []
         outputs: dict[ToolName, str] = {}
+        history: list[Step] = []
 
         for _ in range(self._max_steps):
-            action = self._brain.decide(tuple(completed))
+            action = self._brain.decide(tuple(history))
 
             if action.tool is ToolName.FINISH:
                 return AgentResult(tuple(completed), outputs, finished=True)
@@ -55,6 +56,7 @@ class Agent:
                     completed, outputs, f"Tool {action.tool} failed: {type(exc).__name__}"
                 )
             completed.append(action.tool)
+            history.append(Step(action.tool, outputs[action.tool]))
 
         return self._fail(completed, outputs, "Step limit reached")
 
