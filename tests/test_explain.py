@@ -80,3 +80,12 @@ def test_success_adds_disclaimer_and_truncates(monkeypatch):
     assert DISCLAIMER in text
     assert text.endswith("abcde")
     assert "fghij" not in text
+
+
+def test_weak_hash_description_mentions_non_security_use():
+    assert "non-security" in explain.RULE_DESCRIPTIONS["B324"]
+
+
+def test_prompt_tells_model_not_to_assume_surrounding_code():
+    prompt = build_prompt(parse_findings(REPORT))
+    assert "do not assume what the surrounding code does" in prompt
