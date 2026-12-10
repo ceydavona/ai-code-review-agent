@@ -16,7 +16,7 @@ Yapay zekâ yalnızca **açıklayıcı** olarak çalışır: plan yapmaz, araç 
 
 ## Neler test edildi?
 
-- 62 otomatik test, projenin kendi kodu Bandit'ten temiz geçiyor.
+- 68 otomatik test, projenin kendi kodu Bandit'ten temiz geçiyor.
 - Örnek dosyalar ve cevap anahtarı ile ölçüm: beklenen 6 bulgunun 6'sı yakalandı, 1 bilinen boşluk var (`path_traversal.py`, Bandit görmüyor), temiz dosyada yanlış alarm yok.
 - Kandırma (prompt injection) saldırıları uçtan uca testle denendi.
 
@@ -44,3 +44,4 @@ python -m pytest
 `--explain` için [Ollama](https://ollama.com) kurulu olmalı ve `ollama pull qwen2.5-coder:7b` ile model indirilmiş olmalı. Ollama yoksa rapor yine üretilir, açıklama yerine "kullanılamıyor" notu görünür.
 
 Ayrıntılar için: [README.md](README.md), [SECURITY.md](SECURITY.md), [ROADMAP.md](ROADMAP.md).
+

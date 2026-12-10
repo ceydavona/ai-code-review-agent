@@ -101,6 +101,14 @@ Informal checks on one machine (RTX 4050 Laptop with 6 GB, `qwen2.5-coder:7b`), 
 
 This is why explanations are labelled as unverified. Read them as hints, not as findings.
 
+## Windows launcher
+
+Drag a `.py` file onto `review.bat`. It copies the file to `inbox\`, scans it, writes `reports\<name>.md` and opens the report. From a terminal you can add options: `review.bat file.py --explain`. The `inbox` and `reports` folders are listed in `.gitignore`.
+
+## Handling reports safely
+
+Bandit quotes the code it flags. A report for a file with a hardcoded password therefore contains that password. Treat reports like the code they describe: do not paste them into issues, chats or public repositories. The model's explanation never contains text from your file, but the scan section of the report does.
+
 ## Limitations
 
 - Python files only, one file per run.
@@ -115,3 +123,4 @@ This is why explanations are labelled as unverified. Read them as hints, not as 
 See [ROADMAP.md](ROADMAP.md). Next: more analysis tools, a larger evaluation set, automated checks on every push and dependency scanning.
 
 Turkish summary: [README.tr.md](README.tr.md)
+
