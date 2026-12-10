@@ -5,6 +5,7 @@ import os
 # Justification: this tool exists to launch Bandit as a separate process.
 import subprocess  # nosec B404
 import sys
+import tempfile
 from pathlib import Path
 
 from src.agent import ToolFunction
@@ -123,7 +124,17 @@ def make_security_scan(allowed_root: Path) -> ToolFunction:
 
     def security_scan(target: str) -> str:
         path = validate_target(target, allowed_root)
-        return _summarize(_run_bandit(path), path)
+        # Read once, bounded, then scan a private copy so that what Bandit sees
+        # cannot change after validation. The copy has a fixed, safe name.
+        with path.open("rb") as handle:
+            data = handle.read(MAX_FILE_BYTES + 1)
+        if len(data) > MAX_FILE_BYTES:
+            raise TargetTooLargeError
+        with tempfile.TemporaryDirectory(prefix="review_") as workdir:
+            copy = Path(workdir) / "target.py"
+            copy.write_bytes(data)
+            return _summarize(_run_bandit(copy), path)
 
     return security_scan
+
 

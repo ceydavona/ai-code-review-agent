@@ -76,3 +76,30 @@ def test_scan_does_not_create_a_stray_tilde_directory(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     security.make_security_scan(tmp_path)(str(target))
     assert not (tmp_path / "~").exists()
+
+
+def test_scan_runs_on_a_private_copy_and_cleans_it_up(tmp_path, monkeypatch):
+    target = tmp_path / "ok.py"
+    target.write_text("x = 1\n")
+    seen = {}
+
+    def fake_run(path):
+        seen["path"] = path
+        seen["content"] = path.read_text()
+        return {"results": []}
+
+    monkeypatch.setattr(security, "_run_bandit", fake_run)
+    result = security.make_security_scan(tmp_path)(str(target))
+    assert seen["path"] != target.resolve()
+    assert seen["content"] == "x = 1\n"
+    assert not seen["path"].exists()
+    assert "findings for ok.py: 0" in result
+
+
+def test_file_that_grows_after_validation_is_rejected(tmp_path, monkeypatch):
+    target = tmp_path / "grow.py"
+    target.write_text("x = 1\n" * 10)
+    monkeypatch.setattr(security, "validate_target", lambda t, r: target)
+    monkeypatch.setattr(security, "MAX_FILE_BYTES", 10)
+    with pytest.raises(TargetTooLargeError):
+        make_security_scan(tmp_path)(str(target))
