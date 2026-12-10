@@ -1,12 +1,15 @@
-from src.agent import Agent
+from src.agent import Agent, ToolOutput
+from src.findings import Finding
 from src.llm import Action, Brain, RuleBasedBrain, Step, ToolName
+
+FINDING = Finding("bandit", "B105", "LOW", "MEDIUM", 9, 259, "message")
 
 
 def _fake_tools():
     return {
-        ToolName.SECURITY_SCAN: lambda target: f"scan {target}",
-        ToolName.RUN_TESTS: lambda target: f"tests {target}",
-        ToolName.WRITE_REPORT: lambda target: f"report {target}",
+        ToolName.SECURITY_SCAN: lambda target: ToolOutput(f"scan {target}", (FINDING,)),
+        ToolName.RUN_TESTS: lambda target: ToolOutput(f"tests {target}"),
+        ToolName.WRITE_REPORT: lambda target: ToolOutput(f"report {target}"),
     }
 
 
@@ -36,6 +39,7 @@ def test_runs_full_plan_and_finishes():
         ToolName.WRITE_REPORT,
     )
     assert result.outputs[ToolName.SECURITY_SCAN] == "scan example.py"
+    assert result.findings == (FINDING,)
 
 
 def test_stops_at_step_limit():
@@ -71,3 +75,19 @@ def test_brain_sees_tool_output_in_history():
     Agent(brain, _fake_tools()).run("example.py")
     assert brain.seen[0] == ()
     assert brain.seen[1] == (Step(ToolName.SECURITY_SCAN, "scan example.py"),)
+
+
+def test_findings_from_all_steps_are_collected():
+    second = Finding("bandit", "B602", "HIGH", "HIGH", 13, 78, "other")
+    tools = _fake_tools()
+    tools[ToolName.RUN_TESTS] = lambda target: ToolOutput("tests", (second,))
+    result = Agent(RuleBasedBrain(), tools).run("example.py")
+    assert result.findings == (FINDING, second)
+
+
+def test_tool_returning_plain_text_is_reported_as_failure():
+    tools = _fake_tools()
+    tools[ToolName.SECURITY_SCAN] = lambda target: "plain text"
+    result = Agent(RuleBasedBrain(), tools).run("example.py")
+    assert not result.finished
+    assert "AttributeError" in result.error

@@ -8,7 +8,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-from src.agent import ToolFunction
+from src.agent import ToolFunction, ToolOutput
+from src.findings import Finding, InvalidFindingError, findings_from_bandit
 
 MAX_FILE_BYTES = 1_000_000
 TIMEOUT_SECONDS = 60
@@ -105,24 +106,22 @@ def _run_bandit(path: Path) -> dict:
         raise ScanFailedError from exc
 
 
-def _summarize(report: dict, path: Path) -> str:
-    results = report.get("results", [])
-    lines = [f"Bandit findings for {path.name}: {len(results)}"]
-    for item in results[:MAX_FINDINGS]:
+def _summarize(findings: tuple[Finding, ...], path: Path) -> str:
+    lines = [f"Bandit findings for {path.name}: {len(findings)}"]
+    for finding in findings[:MAX_FINDINGS]:
         lines.append(
-            f"- [{item.get('issue_severity')}/{item.get('issue_confidence')}] "
-            f"{item.get('test_id')} line {item.get('line_number')}: "
-            f"{item.get('issue_text')}"
+            f"- [{finding.severity}/{finding.confidence}] "
+            f"{finding.rule_id} line {finding.line}: {finding.untrusted_message}"
         )
-    if len(results) > MAX_FINDINGS:
-        lines.append(f"... {len(results) - MAX_FINDINGS} more findings not shown")
+    if len(findings) > MAX_FINDINGS:
+        lines.append(f"... {len(findings) - MAX_FINDINGS} more findings not shown")
     return "\n".join(lines)
 
 
 def make_security_scan(allowed_root: Path) -> ToolFunction:
     """Build a security_scan tool restricted to allowed_root."""
 
-    def security_scan(target: str) -> str:
+    def security_scan(target: str) -> ToolOutput:
         path = validate_target(target, allowed_root)
         # Read once, bounded, then scan a private copy so that what Bandit sees
         # cannot change after validation. The copy has a fixed, safe name.
@@ -133,8 +132,11 @@ def make_security_scan(allowed_root: Path) -> ToolFunction:
         with tempfile.TemporaryDirectory(prefix="review_") as workdir:
             copy = Path(workdir) / "target.py"
             copy.write_bytes(data)
-            return _summarize(_run_bandit(copy), path)
+            report = _run_bandit(copy)
+        try:
+            findings = findings_from_bandit(report)
+        except InvalidFindingError as exc:
+            raise ScanFailedError from exc
+        return ToolOutput(_summarize(findings, path), findings)
 
     return security_scan
-
-

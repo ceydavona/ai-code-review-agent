@@ -46,7 +46,7 @@ def evaluate(examples_dir: Path = EXAMPLES_DIR) -> list[FileResult]:
     results = []
     for filename in sorted(key):
         entry = key[filename]
-        report = scan(str(examples_dir / filename))
+        report = scan(str(examples_dir / filename)).text
         results.append(
             FileResult(
                 filename=filename,
@@ -100,3 +100,4 @@ def format_summary(results: list[FileResult]) -> str:
 
 if __name__ == "__main__":
     print(format_summary(evaluate()))
+
