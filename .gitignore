@@ -3,3 +3,5 @@ agent_env/
 __pycache__/
 *.pyc
 .pytest_cache/
+inbox/
+reports/
