@@ -12,7 +12,24 @@ from src.agent import ToolFunction
 MAX_FILE_BYTES = 1_000_000
 TIMEOUT_SECONDS = 60
 MAX_FINDINGS = 50
-_SECRET_HINTS = ("KEY", "TOKEN", "SECRET", "PASSWORD")
+
+# Only these environment variables are passed to Bandit. Everything else,
+# including anything that might hold a credential, is left out.
+_ALLOWED_ENV = frozenset(
+    {
+        "PATH",
+        "PATHEXT",
+        "SYSTEMROOT",
+        "SYSTEMDRIVE",
+        "WINDIR",
+        "COMSPEC",
+        "TEMP",
+        "TMP",
+        "TMPDIR",
+        "LANG",
+        "LC_ALL",
+    }
+)
 
 
 class InvalidTargetError(Exception):
@@ -49,11 +66,11 @@ def validate_target(target: str, allowed_root: Path) -> Path:
 
 
 def _safe_env() -> dict[str, str]:
-    """Copy of the environment without anything that looks like a secret."""
+    """Only the environment variables on the allowlist."""
     return {
         name: value
         for name, value in os.environ.items()
-        if not any(hint in name.upper() for hint in _SECRET_HINTS)
+        if name.upper() in _ALLOWED_ENV
     }
 
 

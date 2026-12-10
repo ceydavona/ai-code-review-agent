@@ -50,3 +50,16 @@ def test_rejects_too_large_file(tmp_path, monkeypatch):
 def test_secrets_are_removed_from_child_environment(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "dummy-value")
     assert "ANTHROPIC_API_KEY" not in security._safe_env()
+
+def test_unlisted_variables_are_not_passed(monkeypatch):
+    monkeypatch.setenv("AWS_PROFILE", "dummy")
+    monkeypatch.setenv("MY_CUSTOM_VALUE", "dummy")
+    env = security._safe_env()
+    assert "AWS_PROFILE" not in env
+    assert "MY_CUSTOM_VALUE" not in env
+    assert all(name.upper() in security._ALLOWED_ENV for name in env)
+
+
+def test_variables_needed_to_run_python_are_kept(monkeypatch):
+    monkeypatch.setenv("PATH", "dummy-path")
+    assert security._safe_env()["PATH"] == "dummy-path"
