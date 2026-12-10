@@ -90,7 +90,7 @@ def run(
     explanation = None
     if args.explain and ToolName.SECURITY_SCAN in result.outputs:
         client = generator if generator is not None else OllamaClient(model=args.model)
-        explanation = explain_findings(client, result.outputs[ToolName.SECURITY_SCAN])
+        explanation = explain_findings(client, result.findings)
 
     report = build_report(args.target, result, explanation)
 
@@ -104,3 +104,4 @@ def run(
 
 if __name__ == "__main__":
     sys.exit(run())
+

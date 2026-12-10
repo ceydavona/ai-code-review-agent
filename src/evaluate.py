@@ -4,16 +4,12 @@ Usage: python -m src.evaluate
 """
 
 import json
-import re
 from dataclasses import dataclass
 from pathlib import Path
 
 from src.tools.security import make_security_scan
 
 EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples"
-
-# Matches report lines such as: "- [HIGH/HIGH] B602 line 13: ..."
-_FINDING_LINE = re.compile(r"^- \[[A-Z]+/[A-Z]+\] (B\d{3}) ", re.MULTILINE)
 
 
 @dataclass(frozen=True)
@@ -46,14 +42,14 @@ def evaluate(examples_dir: Path = EXAMPLES_DIR) -> list[FileResult]:
     results = []
     for filename in sorted(key):
         entry = key[filename]
-        report = scan(str(examples_dir / filename)).text
+        output = scan(str(examples_dir / filename))
         results.append(
             FileResult(
                 filename=filename,
                 is_clean=entry["clean"],
                 has_planted_issue=bool(entry["vulnerabilities"]),
                 expected=frozenset(entry["bandit_expected"]),
-                found=frozenset(_FINDING_LINE.findall(report)),
+                found=frozenset(finding.rule_id for finding in output.findings),
             )
         )
     return results
@@ -100,4 +96,3 @@ def format_summary(results: list[FileResult]) -> str:
 
 if __name__ == "__main__":
     print(format_summary(evaluate()))
-
