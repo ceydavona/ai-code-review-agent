@@ -26,6 +26,11 @@ _ALLOWED_ENV = frozenset(
         "TEMP",
         "TMP",
         "TMPDIR",
+        "USERPROFILE",
+        "LOCALAPPDATA",
+        "APPDATA",
+        "HOMEDRIVE",
+        "HOMEPATH",
         "LANG",
         "LC_ALL",
     }
@@ -121,3 +126,4 @@ def make_security_scan(allowed_root: Path) -> ToolFunction:
         return _summarize(_run_bandit(path), path)
 
     return security_scan
+

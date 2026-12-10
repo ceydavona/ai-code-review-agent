@@ -63,3 +63,16 @@ def test_unlisted_variables_are_not_passed(monkeypatch):
 def test_variables_needed_to_run_python_are_kept(monkeypatch):
     monkeypatch.setenv("PATH", "dummy-path")
     assert security._safe_env()["PATH"] == "dummy-path"
+
+
+def test_profile_variables_are_kept_so_tools_find_their_cache_dir(monkeypatch):
+    monkeypatch.setenv("USERPROFILE", "dummy-profile")
+    assert security._safe_env()["USERPROFILE"] == "dummy-profile"
+
+
+def test_scan_does_not_create_a_stray_tilde_directory(tmp_path, monkeypatch):
+    target = tmp_path / "ok.py"
+    target.write_text("x = 1\n")
+    monkeypatch.chdir(tmp_path)
+    security.make_security_scan(tmp_path)(str(target))
+    assert not (tmp_path / "~").exists()
