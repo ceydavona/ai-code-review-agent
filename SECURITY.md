@@ -26,6 +26,8 @@ This document describes what the project protects, the main threats and the limi
 | Brain choosing an unintended action | The brain can only choose from a fixed allowlist of tools. Unknown tools are rejected. Tested. |
 | Overwriting arbitrary files through `--output` | Output must be a `.md` file inside the current directory. Tested. |
 | Prompt injection from the reviewed file | The prompt contains only the rule id, severity, confidence, line number and a description written by this project. Bandit messages are never sent because they can contain code. Rule ids and numbers are validated with strict patterns. Tested end to end (`tests/test_injection.py`). |
+| Unreadable tool output reported as clean | Bandit's JSON is converted into typed findings and every field is validated. Anything unexpected makes the scan fail instead of reporting zero findings. Tested. |
+| Quoted code reaching the model through a finding | The message field of a finding is named `untrusted_message` and is never used in the prompt. A test shows that different messages produce the same prompt. Tested. |
 | Reviewed code sent to a remote service | The Ollama client refuses every host except `127.0.0.1`, `localhost` and `::1`. Tested. |
 | Misleading model output in the report | Output is labelled as unverified, truncated to 3000 characters and placed in a code block it cannot close. Tested. |
 | Model server problems | Prompt size limit, answer size limit, 120 second timeout, only the error type is reported. The report is still produced without the explanation. Tested. |
@@ -56,3 +58,4 @@ Versions are pinned in `requirements.txt` and were checked in a clean environmen
 ## Reporting a problem
 
 Please open an issue on the GitHub repository. Do not include secrets or private code in it.
+

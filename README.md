@@ -19,6 +19,7 @@ file.py -> Agent (loop, step limit) -> Brain (decides next tool) -> Tool: Bandit
 | Security tool | `src/tools/security.py` | Runs Bandit on one file, safely. |
 | Explainer | `src/explain.py` | Builds a prompt from validated facts only and asks the local model for an explanation. |
 | Ollama client | `src/ollama_client.py` | Talks to a local Ollama server. Localhost only. |
+| Findings | `src/findings.py` | Typed, validated findings. The tool message is marked untrusted and is never sent to the model. |
 | Report | `src/report.py` | Builds the Markdown report. |
 | Evaluation | `src/evaluate.py` | Compares the scan with `examples/answer_key.json`. |
 | CLI | `src/main.py` | Command line entry point. |
@@ -123,4 +124,5 @@ Bandit quotes the code it flags. A report for a file with a hardcoded password t
 See [ROADMAP.md](ROADMAP.md). Next: more analysis tools, a larger evaluation set, automated checks on every push and dependency scanning.
 
 Turkish summary: [README.tr.md](README.tr.md)
+
 
